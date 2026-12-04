@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+runs/CURRENT
+runs/*.log
+*.tmp
+course_data/wikitext_test.txt
+.env
+.env.*

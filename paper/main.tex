@@ -1,0 +1,261 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{url}
+\usepackage{float}
+\usepackage{microtype}
+
+\title{When Does Looping a Transformer Help?}
+
+\author{%
+\IEEEauthorblockN{Wanyue Li}
+\IEEEauthorblockA{The University of Hong Kong\\
+DASE7506 Advanced Machine Learning Methods\\
+Student ID 3030111401}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A looped transformer reuses the same blocks several times.
+This paper asks whether that reuse helps multi-step computation, and which part of the loop is responsible.
+On an eight-hop pointer task, a 5{,}168-parameter reader that has learned to follow one edge reaches 256/256 when its predicted node is fed back once per hop.
+The same checkpoint, read only once, scores 22/256 on a fresh set, a gain of 91.41 percentage points, on both training seeds.
+Running one or four tied layers inside each read does not create that gain, and predicting the eight-hop node in a single forward pass does not either.
+On 32-term addition and on WikiText-2, tying layers and repeating them inside one forward pass has no stable accuracy benefit.
+The same twelve block applications use 1,088,256 parameters when four layers are shared, against 2,674,432 when the twelve layers are untied, a 59.3\% reduction, at a validation cost of 0.047 bits per byte.
+Code, checkpoints, and commands are at \url{https://github.com/liwanyue123/dase7506-loop}.
+\end{abstract}
+
+\section{Introduction}
+Looping is a cheap way to buy depth.
+A block of $k$ layers applied $L$ times has the parameter count of a $k$-layer network and the block applications of a network with $kL$ distinct layers \cite{saunshi2025looped,dehghani2019universal}.
+The open question is what that extra depth is doing.
+It might be repeating a step the model has already learned, or the tied weights themselves might compute something that separate layers would not.
+
+These two stories need different experiments.
+In the first, an outer loop calls a learned one-step function and passes its output back.
+In the second, the same transformer blocks are applied several times inside one forward pass, with no external state beyond the residual stream.
+This paper runs both comparisons from scratch on three tasks: pointer following, variable-length addition, and language modeling.
+The pointer task is small enough that a successful rule can be checked by swapping the graph.
+Addition and language modeling ask whether the same idea shows up in a standard transformer.
+
+The results support a narrow claim.
+Repeating a one-hop lookup solves eight-hop queries.
+Sharing transformer layers, by itself, does not produce a reproducible gain on addition or on WikiText-2 validation bits per byte.
+It does cut the parameter count when the comparison is matched on the number of block applications.
+
+\section{Models}
+\subsection{Tied layers inside one forward pass}
+The language and addition models are pre-norm transformers \cite{vaswani2017attention}.
+Each block has a causal attention layer and a GELU MLP with a hidden width of $4d$, where $d$ is the residual width.
+Token and position embeddings are added once.
+If input injection is on, that same embedding is added again at the start of every loop after the first.
+The output head is tied to the token embedding.
+A model with $k$ distinct blocks and $L$ loops is written $(k,L)$.
+Its parameter count matches $(k,1)$.
+Its number of block applications matches $(kL,1)$.
+
+\subsection{An outer loop around a one-hop reader}
+The pointer experiments use two readers.
+The smaller one stores a learned vector for each of 16 nodes.
+A query is the vector of the current node.
+One attention step scores that query against the source of every displayed edge, retrieves the destination, and predicts a node.
+In the soft variant the next state is the predicted distribution multiplied by the node table.
+In the hidden variant the next state is the continuous vector produced by the read, before the classifier.
+Eight reads are always run.
+A learned mixture, conditioned only on the requested hop, combines the eight node distributions.
+The reader is trained for 400 steps on one-hop targets, then frozen.
+The mixture is trained for another 400 steps.
+The whole model has 5{,}168 parameters at width 32.
+
+The second reader is a $(2,L)$ transformer over edge tokens.
+At evaluation, an outer program calls it once per hop and replaces the query with the predicted node.
+$L$ is the number of tied layers inside one call.
+A direct-answer control uses the same backbone but asks for the final node in one forward pass.
+
+\section{Tasks}
+\subsection{Pointer following}
+Sixteen symbols form a random permutation, so every node has one outgoing edge.
+The prompt shows all sixteen edges in random order, then a start symbol and a hop in $\{1,2,4,8\}$.
+The target is the node reached by that many steps.
+Examples whose target equals the start are rejected, which removes the strategy of copying the start symbol.
+Frozen validation and test splits contain 256 examples per hop.
+The fresh set used below is a separate draw of 256 examples per hop from seed 482901.
+A graph-swap check edits the edges and asks whether the prediction changes to the new answer.
+
+\subsection{Addition}
+Each term is an integer from 0 to 999, written in three digits.
+A prompt with $n$ terms looks like \texttt{315+120+045=480\$}.
+The loss is applied only to the sum and the end marker.
+Training mixes $n\in\{2,4,8,16,32\}$.
+The length $n=24$ is never trained and is used only as a held-out interpolation check.
+Reported addition scores are exact match of the generated sum, or the exact-match rate logged on the frozen validation split, as identified in each row.
+
+\subsection{Language modeling}
+WikiText-2 is tokenized with the course BPE vocabulary of 2{,}048 tokens and scored as validation bits per byte on non-overlapping 256-token windows, the MP1 protocol.
+The test split is not present in this repository and was not used for training, selection, or reporting.
+Every language-model run uses width 128, four heads, 4{,}000 steps, and batch 64.
+Checkpoints are selected by validation bits per byte.
+
+\section{Pointer results}
+Table~\ref{tab:pointer} is the main result.
+With soft feedback, both seeds answer every validation and fresh query at one, two, four, and eight hops.
+Using only the first read, eight-hop accuracy is 21/256 on the frozen validation split and 22/256 on the fresh split.
+The fresh-set difference is $(256-22)/256 = 91.41$ percentage points.
+The validation difference is 91.80 percentage points.
+Swapping the graph changes the prediction to the new answer on every paired example, so the model is using the displayed edges.
+
+The same eight reads with hidden-state feedback do not compose.
+Eight-hop accuracy stays at the one-read count, 21/256 on validation for both seeds.
+The working interface is the predicted node, or its distribution, passed back into the node table.
+
+The mixture weights explain the soft model.
+For an eight-hop query the learned distribution puts mass $0.997$ on the eighth read and less than $0.001$ on each of the others.
+The hop index selects the matching iteration.
+It does not have to infer the hop count from the hidden state.
+
+Internal depth is a separate factor.
+The factorized reader, trained with an edge curriculum, scores 256/256 at eight hops for both one and four internal loops when the outer program calls it eight times.
+Forced to a single read, both score 22/256 on the fresh eight-hop set.
+A single forward pass over the whole query scores 25/256 with one internal loop and 12/256 with four, on one seed.
+Tied depth inside the call is not what turns 22 correct into 256 correct.
+
+Without the edge curriculum the picture is less tidy, and it should be reported.
+The one-loop factorized reader still reaches 228/256 on fresh eight-hop queries.
+The four-loop reader falls to 16/256.
+Sharing layers is not uniformly harmless.
+The clean positive result is the outer loop around a reader that has already learned one hop.
+
+\begin{table}[t]
+\caption{Eight-hop exact match. One read uses the first lookup as the answer. Iterated feeds the predicted node back, or, for the direct row, answers in one forward pass.}
+\label{tab:pointer}
+\centering
+\footnotesize
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Model & Set & One read & Iterated \\
+\midrule
+Soft memory, 2 seeds & validation & 21/256 & 256/256 \\
+Soft memory, 2 seeds & fresh & 22/256 & 256/256 \\
+Hidden memory, 2 seeds & validation & 21/256 & 21/256 \\
+Factorized, $L{=}1$ and $L{=}4$ & fresh & 22/256 & 256/256 \\
+Direct, $L{=}1$, 1 seed & fresh & --- & 25/256 \\
+Direct, $L{=}4$, 1 seed & fresh & --- & 12/256 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Addition}
+The addition models are $(2,1)$ and $(2,6)$ transformers of width 128, so six loops buy six times as many block applications at the same parameter count, 423{,}168.
+Both see the same family of training streams for 80{,}000 steps.
+On the seed that was trained in both settings, the selected validation checkpoint scores 1/256 at $n{=}32$ with one loop and 16/256 with six loops.
+A later greedy audit of the final weights scores 1/256 and 14/256 on that length.
+A new draw of 256 problems scores 4/256 and 17/256.
+The held-out length $n{=}24$ scores 0/256 in every one of these audits.
+The gain is a handful of 32-term items, on one seed, and it does not appear at the unseen intermediate length.
+
+A wider comparison reverses the sign.
+At width 256 and 80{,}000 steps, three seeds give mean $n{=}32$ accuracies of 3.125\% for $(2,1)$, 1.302\% for $(2,6)$, and 2.734\% for an untied $(12,1)$ model.
+Those are 24, 10, and 21 correct out of 768.
+An earlier three-seed pairing of $(2,6)$ against $(2,1)$, scored on 256 frozen prompts, had a mean difference of $+1.82$ percentage points.
+A prompt bootstrap interval was $+0.13$ to $+3.65$ percentage points.
+The interval is above zero, and the absolute rates are still a few percent.
+The later width-256 run is the opposite direction.
+There is no single addition gain to quote.
+
+The same conclusion holds for a short adaptation of Qwen2.5-0.5B \cite{qwen2025}.
+The public base has 24 layers and 494{,}032{,}768 parameters.
+The control replays layers 12 and 13 four times with tied weights and compares that model with the unmodified network.
+Both are trained for 256 steps at learning rate $5\times 10^{-5}$, batch 8 and gradient accumulation 2, on the same addition lengths.
+At $n{=}32$, the unmodified model scores 0/256 on both seeds.
+The looped model scores 1/256 and 0/256.
+The mean difference is $+0.20$ percentage points.
+
+\begin{table}[H]
+\caption{Exact match on 32-term addition. The first three rows are one paired seed. The width-256 row is a three-seed mean.}
+\label{tab:add}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Comparison & One pass & Looped \\
+\midrule
+Validation, selected step & 1/256 & 16/256 \\
+Greedy, final weights & 1/256 & 14/256 \\
+Greedy, new 32-term set & 4/256 & 17/256 \\
+Width 256, three-seed mean & 3.125\% & 1.302\% \\
+Qwen2.5-0.5B, two seeds & 0, 0 & 1, 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Language modeling}
+Matched block applications make the parameter comparison direct.
+$(4,3)$ and $(12,1)$ both apply twelve blocks to every token.
+The tied model has 1{,}088{,}256 parameters and a best validation score of 1.7277 bits per byte.
+The untied model has 2{,}674{,}432 parameters and 1.6804 bits per byte.
+The tied model uses 59.3\% fewer parameters and is 0.047 bits per byte worse.
+One seed with input injection moves the tied model to 1.7196, still above the untied run.
+
+The tied model is also sensitive to the depth used at inference.
+Three seeds trained entirely at three loops score 2.2875, 1.7377, 2.1940, and 3.1355 bits per byte when evaluated at 1, 3, 6, and 12 loops.
+The training depth is the best of the four, and extra loops make the model worse.
+Training on a mixture of 1, 2, 3, and 6 loops, for the same 4{,}000 steps and the same three seeds, raises the three-loop mean to 1.7811 and lowers the twelve-loop mean to 1.8358.
+Seeing more than one depth reduces the damage from a mismatched test depth.
+It does not beat the fixed three-loop model at the depth that model was trained for.
+
+None of these runs is a claim about the course test baseline.
+They are comparisons under one training budget, on the validation split only.
+
+\section{Limitations}
+The pointer model is a one-hop reader with an explicit hop index, not a general language model.
+The 91 percentage-point gain belongs to calling that reader once per hop.
+The direct transformer, given the same query in one pass, remains near 25/256 or below.
+Several pointer ablations and the paired addition run use one seed.
+The WikiText budget is 4{,}000 steps, and the Qwen control is 256 steps, so both are evidence about this setup rather than about a fully trained model.
+Addition at 32 terms never leaves the low single digits in the multi-seed comparisons.
+Checkpoint selection for language modeling and for the logged addition scores uses validation data; the reported fresh pointer and addition draws were not used to pick checkpoints.
+
+\section{Conclusion}
+Two uses of looping are supported by these runs.
+An outer loop that repeats a lookup the model can already perform raises eight-hop accuracy from 22/256 to 256/256, on two seeds, with the prediction tracking a swapped graph.
+Tied layers buy the block applications of a deeper model at 59.3\% fewer parameters, with a measurable cost in validation bits per byte, and accuracy is best at the training depth.
+Repeating tied layers inside one forward pass does not, in these experiments, give a stable gain on addition or language-model accuracy.
+
+\begin{thebibliography}{9}
+\bibitem{vaswani2017attention}
+A.~Vaswani \emph{et al.}, ``Attention is all you need,'' in \emph{Advances in Neural Information Processing Systems}, 2017.
+
+\bibitem{dehghani2019universal}
+M.~Dehghani, S.~Gouws, O.~Vinyals, J.~Uszkoreit, and \L.~Kaiser, ``Universal transformers,'' in \emph{International Conference on Learning Representations}, 2019.
+
+\bibitem{saunshi2025looped}
+N.~Saunshi, N.~Dikkala, Z.~Li, S.~Kumar, and S.~J. Reddi, ``Reasoning with latent thoughts: On the power of looped transformers,'' \emph{arXiv:2502.17416}, 2025.
+
+\bibitem{merity2017pointer}
+S.~Merity, C.~Xiong, J.~Bradbury, and R.~Socher, ``Pointer sentinel mixture models,'' in \emph{International Conference on Learning Representations}, 2017.
+
+\bibitem{qwen2025}
+Qwen Team, ``Qwen2.5 technical report,'' \emph{arXiv:2412.15115}, 2024.
+\end{thebibliography}
+
+\appendix
+\section*{Appendix: training settings}
+Pointer memory uses width 32, batch 96, 800 steps, AdamW at learning rate $6\times 10^{-3}$ for the reader, and Adam at $8\times 10^{-2}$ for the mixture.
+Seeds are 1 and 2.
+The factorized and direct transformers use width 48, four heads, two layers, batch 48, and learning rate $2\times 10^{-3}$.
+Factorized curriculum runs last 2{,}000 steps.
+Direct runs last 6{,}000 steps and share their initialization across the one-loop and four-loop pair.
+Addition uses width 128 or 256 as stated, four heads, AdamW at $10^{-3}$, weight decay 0.1, batch 128, and 80{,}000 steps, with position offsets drawn from 0 to 18 in the paired direct run.
+WikiText uses AdamW at $10^{-3}$, weight decay 0.1, 100 steps of warmup, a cosine decay to one tenth of the peak, gradient clipping at 1, and \texttt{bfloat16} autocast for the forward pass.
+The recorded commands and logs are in the repository README.
+
+\section*{Appendix: assistance}
+Cursor, through a Grok model, and a separate GPT session assisted the implementation, the experiment log, and the writing of this paper.
+The training runs were executed locally.
+No course test split was used to tune or select a model.
+The author is responsible for the claims above.
+
+\end{document}

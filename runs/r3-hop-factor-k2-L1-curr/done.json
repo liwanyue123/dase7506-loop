@@ -1,0 +1,582 @@
+{
+  "task": "pointer_slots",
+  "name": "r3-hop-factor-k2-L1-curr",
+  "seed": 1,
+  "steps": 2000,
+  "batch": 48,
+  "parameters": 71472,
+  "block_parameters": 56640,
+  "layers": 2,
+  "loops": 1,
+  "block_applications": 2,
+  "width": 48,
+  "heads": 4,
+  "context": 20,
+  "inject": false,
+  "vocab": 289,
+  "train_hops": [
+    1
+  ],
+  "dataset_version": "v3",
+  "validation_sha256": "8b940293bb10ddf23da8d9a59d01f74f3d9d13485c8bf348530acda770cd0f43",
+  "edge_curriculum": true,
+  "edge_encoding": "factor",
+  "best_val_mean": 1.0,
+  "best_selection_score": 1.0,
+  "best_step": 2000,
+  "best_val": {
+    "1": 1.0,
+    "2": 1.0,
+    "4": 1.0,
+    "8": 1.0,
+    "mean": 1.0,
+    "answer_accuracy": {
+      "1": 1.0,
+      "2": 1.0,
+      "4": 1.0,
+      "8": 1.0,
+      "mean": 1.0
+    },
+    "end_accuracy": {
+      "1": 1.0,
+      "2": 1.0,
+      "4": 1.0,
+      "8": 1.0,
+      "mean": 1.0
+    },
+    "selection_mean": 1.0,
+    "forced_one_read": {
+      "1": 1.0,
+      "2": 0.0,
+      "4": 0.0546875,
+      "8": 0.08203125,
+      "mean": 0.2841796875,
+      "answer_accuracy": {
+        "1": 1.0,
+        "2": 0.0,
+        "4": 0.0546875,
+        "8": 0.08203125,
+        "mean": 0.2841796875
+      },
+      "end_accuracy": {
+        "1": 1.0,
+        "2": 1.0,
+        "4": 1.0,
+        "8": 1.0,
+        "mean": 1.0
+      }
+    },
+    "step": 2000
+  },
+  "final_step": 2000,
+  "final_val": {
+    "1": 1.0,
+    "2": 1.0,
+    "4": 1.0,
+    "8": 1.0,
+    "mean": 1.0,
+    "answer_accuracy": {
+      "1": 1.0,
+      "2": 1.0,
+      "4": 1.0,
+      "8": 1.0,
+      "mean": 1.0
+    },
+    "end_accuracy": {
+      "1": 1.0,
+      "2": 1.0,
+      "4": 1.0,
+      "8": 1.0,
+      "mean": 1.0
+    },
+    "selection_mean": 1.0,
+    "forced_one_read": {
+      "1": 1.0,
+      "2": 0.0,
+      "4": 0.0546875,
+      "8": 0.08203125,
+      "mean": 0.2841796875,
+      "answer_accuracy": {
+        "1": 1.0,
+        "2": 0.0,
+        "4": 0.0546875,
+        "8": 0.08203125,
+        "mean": 0.2841796875
+      },
+      "end_accuracy": {
+        "1": 1.0,
+        "2": 1.0,
+        "4": 1.0,
+        "8": 1.0,
+        "mean": 1.0
+      }
+    },
+    "step": 2000
+  },
+  "train_seconds": 4.790108085027896,
+  "history": [
+    {
+      "step": 200,
+      "loss": 0.03543210029602051,
+      "visible_edges": 2,
+      "seconds": 0.6364553759340197
+    },
+    {
+      "step": 400,
+      "loss": 0.004741632845252752,
+      "visible_edges": 2,
+      "seconds": 1.0998240639455616
+    },
+    {
+      "step": 600,
+      "loss": 0.004646949004381895,
+      "visible_edges": 4,
+      "seconds": 1.5800216459902003
+    },
+    {
+      "step": 800,
+      "loss": 0.0014747981913387775,
+      "visible_edges": 4,
+      "seconds": 2.0509769569616765
+    },
+    {
+      "step": 1000,
+      "loss": 0.0009487869683653116,
+      "visible_edges": 4,
+      "seconds": 2.5159915619296953
+    },
+    {
+      "step": 1200,
+      "loss": 0.0010468747932463884,
+      "visible_edges": 8,
+      "seconds": 2.9823868279345334
+    },
+    {
+      "step": 1400,
+      "loss": 0.0006422177539207041,
+      "visible_edges": 8,
+      "seconds": 3.4458109139231965
+    },
+    {
+      "step": 1600,
+      "loss": 0.0014628734206780791,
+      "visible_edges": 16,
+      "seconds": 3.898966668988578
+    },
+    {
+      "step": 1800,
+      "loss": 0.0005166935152374208,
+      "visible_edges": 16,
+      "seconds": 4.343702942947857
+    },
+    {
+      "step": 2000,
+      "loss": 0.0003648044657893479,
+      "visible_edges": 16,
+      "seconds": 4.784737668000162
+    }
+  ],
+  "validation": [
+    {
+      "1": 0.44140625,
+      "mean": 0.44140625,
+      "answer_accuracy": {
+        "1": 0.44140625,
+        "mean": 0.44140625
+      },
+      "end_accuracy": {
+        "1": 1.0,
+        "mean": 1.0
+      },
+      "selection_mean": 0.44140625,
+      "forced_one_read": {
+        "1": 0.44140625,
+        "mean": 0.44140625,
+        "answer_accuracy": {
+          "1": 0.44140625,
+          "mean": 0.44140625
+        },
+        "end_accuracy": {
+          "1": 1.0,
+          "mean": 1.0
+        }
+      },
+      "step": 500
+    },
+    {
+      "1": 0.265625,
+      "mean": 0.265625,
+      "answer_accuracy": {
+        "1": 0.265625,
+        "mean": 0.265625
+      },
+      "end_accuracy": {
+        "1": 1.0,
+        "mean": 1.0
+      },
+      "selection_mean": 0.265625,
+      "forced_one_read": {
+        "1": 0.265625,
+        "mean": 0.265625,
+        "answer_accuracy": {
+          "1": 0.265625,
+          "mean": 0.265625
+        },
+        "end_accuracy": {
+          "1": 1.0,
+          "mean": 1.0
+        }
+      },
+      "step": 1000
+    },
+    {
+      "1": 0.1171875,
+      "mean": 0.1171875,
+      "answer_accuracy": {
+        "1": 0.12109375,
+        "mean": 0.12109375
+      },
+      "end_accuracy": {
+        "1": 0.94921875,
+        "mean": 0.94921875
+      },
+      "selection_mean": 0.1171875,
+      "forced_one_read": {
+        "1": 0.1171875,
+        "mean": 0.1171875,
+        "answer_accuracy": {
+          "1": 0.12109375,
+          "mean": 0.12109375
+        },
+        "end_accuracy": {
+          "1": 0.94921875,
+          "mean": 0.94921875
+        }
+      },
+      "step": 1500
+    },
+    {
+      "1": 1.0,
+      "mean": 1.0,
+      "answer_accuracy": {
+        "1": 1.0,
+        "mean": 1.0
+      },
+      "end_accuracy": {
+        "1": 1.0,
+        "mean": 1.0
+      },
+      "selection_mean": 1.0,
+      "forced_one_read": {
+        "1": 1.0,
+        "mean": 1.0,
+        "answer_accuracy": {
+          "1": 1.0,
+          "mean": 1.0
+        },
+        "end_accuracy": {
+          "1": 1.0,
+          "mean": 1.0
+        }
+      },
+      "step": 2000
+    }
+  ],
+  "graph_intervention": {
+    "overall": {
+      "source_count": 1024,
+      "pair_count": 1024,
+      "prediction_changed_count": 1024,
+      "changed_gold_count": 1024,
+      "original_correct_changed_gold_count": 1024,
+      "changed_to_new_gold_count": 1024,
+      "both_correct_changed_gold_count": 1024,
+      "prediction_change_rate": 1.0,
+      "changed_to_new_gold_rate": 1.0,
+      "both_correct_rate": 1.0,
+      "correct_switch_given_original_correct": 1.0
+    },
+    "by_hop": {
+      "1": {
+        "source_count": 256,
+        "pair_count": 256,
+        "prediction_changed_count": 256,
+        "changed_gold_count": 256,
+        "original_correct_changed_gold_count": 256,
+        "changed_to_new_gold_count": 256,
+        "both_correct_changed_gold_count": 256,
+        "prediction_change_rate": 1.0,
+        "changed_to_new_gold_rate": 1.0,
+        "both_correct_rate": 1.0,
+        "correct_switch_given_original_correct": 1.0
+      },
+      "2": {
+        "source_count": 256,
+        "pair_count": 256,
+        "prediction_changed_count": 256,
+        "changed_gold_count": 256,
+        "original_correct_changed_gold_count": 256,
+        "changed_to_new_gold_count": 256,
+        "both_correct_changed_gold_count": 256,
+        "prediction_change_rate": 1.0,
+        "changed_to_new_gold_rate": 1.0,
+        "both_correct_rate": 1.0,
+        "correct_switch_given_original_correct": 1.0
+      },
+      "4": {
+        "source_count": 256,
+        "pair_count": 256,
+        "prediction_changed_count": 256,
+        "changed_gold_count": 256,
+        "original_correct_changed_gold_count": 256,
+        "changed_to_new_gold_count": 256,
+        "both_correct_changed_gold_count": 256,
+        "prediction_change_rate": 1.0,
+        "changed_to_new_gold_rate": 1.0,
+        "both_correct_rate": 1.0,
+        "correct_switch_given_original_correct": 1.0
+      },
+      "8": {
+        "source_count": 256,
+        "pair_count": 256,
+        "prediction_changed_count": 256,
+        "changed_gold_count": 256,
+        "original_correct_changed_gold_count": 256,
+        "changed_to_new_gold_count": 256,
+        "both_correct_changed_gold_count": 256,
+        "prediction_change_rate": 1.0,
+        "changed_to_new_gold_rate": 1.0,
+        "both_correct_rate": 1.0,
+        "correct_switch_given_original_correct": 1.0
+      }
+    }
+  },
+  "fresh_one_hop": {
+    "seed": 90173,
+    "count": 1024,
+    "1": 1.0,
+    "mean": 1.0,
+    "answer_accuracy": {
+      "1": 1.0,
+      "mean": 1.0
+    },
+    "end_accuracy": {
+      "1": 1.0,
+      "mean": 1.0
+    },
+    "selection_mean": 1.0,
+    "forced_one_read": {
+      "1": 1.0,
+      "mean": 1.0,
+      "answer_accuracy": {
+        "1": 1.0,
+        "mean": 1.0
+      },
+      "end_accuracy": {
+        "1": 1.0,
+        "mean": 1.0
+      }
+    },
+    "graph_intervention": {
+      "overall": {
+        "source_count": 1024,
+        "pair_count": 1024,
+        "prediction_changed_count": 1024,
+        "changed_gold_count": 1024,
+        "original_correct_changed_gold_count": 1024,
+        "changed_to_new_gold_count": 1024,
+        "both_correct_changed_gold_count": 1024,
+        "prediction_change_rate": 1.0,
+        "changed_to_new_gold_rate": 1.0,
+        "both_correct_rate": 1.0,
+        "correct_switch_given_original_correct": 1.0
+      },
+      "by_hop": {
+        "1": {
+          "source_count": 1024,
+          "pair_count": 1024,
+          "prediction_changed_count": 1024,
+          "changed_gold_count": 1024,
+          "original_correct_changed_gold_count": 1024,
+          "changed_to_new_gold_count": 1024,
+          "both_correct_changed_gold_count": 1024,
+          "prediction_change_rate": 1.0,
+          "changed_to_new_gold_rate": 1.0,
+          "both_correct_rate": 1.0,
+          "correct_switch_given_original_correct": 1.0
+        },
+        "2": {
+          "source_count": 0,
+          "pair_count": 0,
+          "prediction_changed_count": 0,
+          "changed_gold_count": 0,
+          "original_correct_changed_gold_count": 0,
+          "changed_to_new_gold_count": 0,
+          "both_correct_changed_gold_count": 0,
+          "prediction_change_rate": null,
+          "changed_to_new_gold_rate": null,
+          "both_correct_rate": null,
+          "correct_switch_given_original_correct": null
+        },
+        "4": {
+          "source_count": 0,
+          "pair_count": 0,
+          "prediction_changed_count": 0,
+          "changed_gold_count": 0,
+          "original_correct_changed_gold_count": 0,
+          "changed_to_new_gold_count": 0,
+          "both_correct_changed_gold_count": 0,
+          "prediction_change_rate": null,
+          "changed_to_new_gold_rate": null,
+          "both_correct_rate": null,
+          "correct_switch_given_original_correct": null
+        },
+        "8": {
+          "source_count": 0,
+          "pair_count": 0,
+          "prediction_changed_count": 0,
+          "changed_gold_count": 0,
+          "original_correct_changed_gold_count": 0,
+          "changed_to_new_gold_count": 0,
+          "both_correct_changed_gold_count": 0,
+          "prediction_change_rate": null,
+          "changed_to_new_gold_rate": null,
+          "both_correct_rate": null,
+          "correct_switch_given_original_correct": null
+        }
+      }
+    }
+  },
+  "fresh_all_hops": {
+    "seed": 482901,
+    "count": 1024,
+    "count_per_hop": 256,
+    "1": 1.0,
+    "2": 1.0,
+    "4": 1.0,
+    "8": 1.0,
+    "mean": 1.0,
+    "answer_accuracy": {
+      "1": 1.0,
+      "2": 1.0,
+      "4": 1.0,
+      "8": 1.0,
+      "mean": 1.0
+    },
+    "end_accuracy": {
+      "1": 1.0,
+      "2": 1.0,
+      "4": 1.0,
+      "8": 1.0,
+      "mean": 1.0
+    },
+    "selection_mean": 1.0,
+    "forced_one_read": {
+      "1": 1.0,
+      "2": 0.0,
+      "4": 0.09375,
+      "8": 0.0859375,
+      "mean": 0.294921875,
+      "answer_accuracy": {
+        "1": 1.0,
+        "2": 0.0,
+        "4": 0.09375,
+        "8": 0.0859375,
+        "mean": 0.294921875
+      },
+      "end_accuracy": {
+        "1": 1.0,
+        "2": 1.0,
+        "4": 1.0,
+        "8": 1.0,
+        "mean": 1.0
+      }
+    },
+    "graph_intervention": {
+      "overall": {
+        "source_count": 1024,
+        "pair_count": 1024,
+        "prediction_changed_count": 1024,
+        "changed_gold_count": 1024,
+        "original_correct_changed_gold_count": 1024,
+        "changed_to_new_gold_count": 1024,
+        "both_correct_changed_gold_count": 1024,
+        "prediction_change_rate": 1.0,
+        "changed_to_new_gold_rate": 1.0,
+        "both_correct_rate": 1.0,
+        "correct_switch_given_original_correct": 1.0
+      },
+      "by_hop": {
+        "1": {
+          "source_count": 256,
+          "pair_count": 256,
+          "prediction_changed_count": 256,
+          "changed_gold_count": 256,
+          "original_correct_changed_gold_count": 256,
+          "changed_to_new_gold_count": 256,
+          "both_correct_changed_gold_count": 256,
+          "prediction_change_rate": 1.0,
+          "changed_to_new_gold_rate": 1.0,
+          "both_correct_rate": 1.0,
+          "correct_switch_given_original_correct": 1.0
+        },
+        "2": {
+          "source_count": 256,
+          "pair_count": 256,
+          "prediction_changed_count": 256,
+          "changed_gold_count": 256,
+          "original_correct_changed_gold_count": 256,
+          "changed_to_new_gold_count": 256,
+          "both_correct_changed_gold_count": 256,
+          "prediction_change_rate": 1.0,
+          "changed_to_new_gold_rate": 1.0,
+          "both_correct_rate": 1.0,
+          "correct_switch_given_original_correct": 1.0
+        },
+        "4": {
+          "source_count": 256,
+          "pair_count": 256,
+          "prediction_changed_count": 256,
+          "changed_gold_count": 256,
+          "original_correct_changed_gold_count": 256,
+          "changed_to_new_gold_count": 256,
+          "both_correct_changed_gold_count": 256,
+          "prediction_change_rate": 1.0,
+          "changed_to_new_gold_rate": 1.0,
+          "both_correct_rate": 1.0,
+          "correct_switch_given_original_correct": 1.0
+        },
+        "8": {
+          "source_count": 256,
+          "pair_count": 256,
+          "prediction_changed_count": 256,
+          "changed_gold_count": 256,
+          "original_correct_changed_gold_count": 256,
+          "changed_to_new_gold_count": 256,
+          "both_correct_changed_gold_count": 256,
+          "prediction_change_rate": 1.0,
+          "changed_to_new_gold_rate": 1.0,
+          "both_correct_rate": 1.0,
+          "correct_switch_given_original_correct": 1.0
+        }
+      }
+    }
+  },
+  "args": {
+    "name": "r3-hop-factor-k2-L1-curr",
+    "layers": 2,
+    "loops": 1,
+    "steps": 2000,
+    "batch": 48,
+    "width": 48,
+    "heads": 4,
+    "seed": 1,
+    "lr": 0.002,
+    "eval_every": 500,
+    "edge_encoding": "factor",
+    "edge_curriculum": true,
+    "device": "cuda",
+    "dataset_version": "v3",
+    "run_root": "/home/wayne/dase7506-loop/runs"
+  }
+}

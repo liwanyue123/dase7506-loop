@@ -1,0 +1,50 @@
+{
+  "metric": "n32 final answer exact accuracy at legacy best.pt",
+  "scope": "paired resampling of 256 frozen prompts across the same three trained seeds; interval reflects prompt uncertainty conditional on these checkpoints",
+  "resamples": 20000,
+  "bootstrap_seed": 341715,
+  "comparisons": [
+    {
+      "left": "2x1",
+      "right": "2x6",
+      "delta_pp": 1.8229166666666667,
+      "delta_pp_by_seed": [
+        2.34375,
+        1.5625,
+        1.5625
+      ],
+      "prompt_bootstrap_95_pp": [
+        0.13020833333333343,
+        3.645833333333333
+      ]
+    },
+    {
+      "left": "12x1",
+      "right": "2x6",
+      "delta_pp": 1.3020833333333335,
+      "delta_pp_by_seed": [
+        1.953125,
+        1.953125,
+        0.0
+      ],
+      "prompt_bootstrap_95_pp": [
+        -0.5208333333333333,
+        3.125
+      ]
+    },
+    {
+      "left": "2x1",
+      "right": "12x1",
+      "delta_pp": 0.5208333333333333,
+      "delta_pp_by_seed": [
+        0.390625,
+        -0.390625,
+        1.5625
+      ],
+      "prompt_bootstrap_95_pp": [
+        -0.9114583333333334,
+        2.083333333333333
+      ]
+    }
+  ]
+}
